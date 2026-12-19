@@ -1,0 +1,81 @@
+openapi: 3.0.3
+info:
+  title: LangSmith usage (trimmed for Trino OpenAPI connector)
+  version: "1.0"
+servers:
+  - url: https://api.smith.langchain.com
+security:
+  - apiKey: []
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  schemas:
+    Dimensions:
+      type: object
+      properties:
+        user_id: { type: string }
+        user_email: { type: string }
+        api_key_id: { type: string }
+        api_key_short_key: { type: string }
+        project_id: { type: string }
+        project_name: { type: string }
+        workspace_id: { type: string }
+        workspace_name: { type: string }
+        trace_tier: { type: string }
+    UsageRecord:
+      type: object
+      properties:
+        time_bucket: { type: string, format: date-time }
+        dimensions: { $ref: '#/components/schemas/Dimensions' }
+        traces: { type: integer, format: int64 }
+        nodes_executed: { type: integer, format: int64 }
+        agent_runs: { type: integer, format: int64 }
+        agent_uptime_seconds: { type: integer, format: int64 }
+    Workspace:
+      type: object
+      properties:
+        id: { type: string }
+        display_name: { type: string }
+        is_personal: { type: boolean }
+        is_deleted: { type: boolean }
+        created_at: { type: string, format: date-time }
+paths:
+  /api/v1/orgs/current/billing/granular-usage:
+    get:
+      operationId: granularUsage
+      x-trino:
+        resultsPath: "/usage"
+      parameters:
+        - { name: start_time, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: end_time, in: query, required: true, schema: { type: string, format: date-time } }
+        - name: group_by
+          in: query
+          schema: { type: string, enum: [user, api_key, project, workspace, trace_tier], default: workspace }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [traces, langsmith_deployments] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  usage:
+                    type: array
+                    items: { $ref: '#/components/schemas/UsageRecord' }
+  /api/v1/workspaces:
+    get:
+      operationId: workspaces
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Workspace' }
