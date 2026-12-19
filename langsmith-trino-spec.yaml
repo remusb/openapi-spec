@@ -28,7 +28,7 @@ components:
     UsageRecord:
       type: object
       properties:
-        time_bucket: { type: string, format: date-time }
+        time_bucket: { type: string }
         dimensions: { $ref: '#/components/schemas/Dimensions' }
         traces: { type: integer, format: int64 }
         nodes_executed: { type: integer, format: int64 }
@@ -41,7 +41,7 @@ components:
         display_name: { type: string }
         is_personal: { type: boolean }
         is_deleted: { type: boolean }
-        created_at: { type: string, format: date-time }
+        created_at: { type: string }
 paths:
   /api/v1/orgs/current/billing/granular-usage:
     get:
@@ -49,8 +49,8 @@ paths:
       x-trino:
         resultsPath: "/usage"
       parameters:
-        - { name: start_time, in: query, required: true, schema: { type: string, format: date-time } }
-        - { name: end_time, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: start_time, in: query, required: true, schema: { type: string } }
+        - { name: end_time, in: query, required: true, schema: { type: string } }
         - name: group_by
           in: query
           schema: { type: string, enum: [user, api_key, project, workspace, trace_tier], default: workspace }
