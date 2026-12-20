@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LangSmith usage (trimmed for Trino OpenAPI connector)
-  version: "1.0"
+  version: "1.1"
 servers:
   - url: https://api.smith.langchain.com
 security:
@@ -42,6 +42,31 @@ components:
         is_personal: { type: boolean }
         is_deleted: { type: boolean }
         created_at: { type: string }
+    ProductAmount:
+      type: object
+      properties:
+        display_name: { type: string }
+        amount: { type: number, format: double }
+    MonthlyUsage:
+      type: object
+      properties:
+        month: { type: string }
+        amount: { type: number, format: double }
+        by_product:
+          type: array
+          items: { $ref: '#/components/schemas/ProductAmount' }
+    CreditBalance:
+      type: object
+      properties:
+        name: { type: string }
+        credit_type: { type: string }
+        balance_type: { type: string }
+        priority: { type: integer, format: int32 }
+        commitment: { type: number, format: double }
+        remaining: { type: number, format: double }
+        used: { type: number, format: double }
+        start_date: { type: string }
+        end_date: { type: string }
 paths:
   /api/v1/orgs/current/billing/granular-usage:
     get:
@@ -85,3 +110,36 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Workspace' }
+  /api/v1/platform/orgs/current/contract-burndown:
+    get:
+      operationId: contractBurndownMonthly
+      x-trino:
+        resultsPath: "/monthly_usage"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monthly_usage:
+                    type: array
+                    items: { $ref: '#/components/schemas/MonthlyUsage' }
+  # Trailing slash is deliberate: same endpoint, second table (balances)
+  /api/v1/platform/orgs/current/contract-burndown/:
+    get:
+      operationId: contractBurndownBalances
+      x-trino:
+        resultsPath: "/balances"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  balances:
+                    type: array
+                    items: { $ref: '#/components/schemas/CreditBalance' }
