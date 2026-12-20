@@ -57,6 +57,12 @@ paths:
         - name: kind
           in: query
           schema: { type: string, enum: [traces, langsmith_deployments] }
+        - name: workspace_ids
+          in: query
+          schema: { type: string }
+        - name: trace_tier
+          in: query
+          schema: { type: string, enum: [longlived, shortlived] }
       responses:
         "200":
           description: OK
